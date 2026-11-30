@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Tanishuv / Знакомства</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 78px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f5eef2;
+    color: #1c131a;
+    font-size: 15px;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #fffafd 0%, #f8eef3 100%);
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 250, 253, 0.94);
+    backdrop-filter: blur(10px);
+    padding: 15px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #eedbe5;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: #26101d;
+  }
+  .top-icons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .icon-btn {
+    position: relative;
+    background: #f7e6ef;
+    border: 1px solid #e6c8d8;
+    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    color: #6b1642;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.1;
+  }
+  .red-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e11d48;
+  }
+  .screen {
+    display: none;
+    padding: 8px 12px 16px;
+  }
+  .screen.active {
+    display: block;
+  }
+  .photo-card {
+    position: relative;
+    width: 100%;
+    height: 510px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #23141d;
+    box-shadow: 0 14px 30px rgba(88, 20, 56, 0.14);
+  }
+  .photo-card img.main-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .grad-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(22, 9, 17, 0.65) 0%,
+      rgba(22, 9, 17, 0.08) 40%,
+      rgba(22, 9, 17, 0.12) 62%,
+      rgba(22, 9, 17, 0.78) 100%
+    );
+    pointer-events: none;
+  }
+  .card-top-info {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 54px;
+    color: #ffffff;
+    z-index: 3;
+  }
+  .card-name {
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  }
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(34, 14, 27, 0.66);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .pill-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .more-dots {
+    position: absolute;
+    top: 18px;
+    right: 16px;
+    z-index: 4;
+    background: rgba(34, 14, 27, 0.55);
+    border: none;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 4px 10px;
+  }
+  .super-tip {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 94px;
+    z-index: 4;
+    background: rgba(28, 12, 22, 0.88);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 12px 15px;
+    text-align: center;
+    font-size: 14.5px;
+    line-height: 1.4;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  }
+  .action-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .circle-btn {
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(24, 9, 18, 0.25);
+    transition: transform 0.12s ease;
+  }
+  .circle-btn:active {
+    transform: scale(0.94);
+  }
+  .btn-x {
+    width: 62px;
+    height: 62px;
+    color: #3f2232;
+    font-size: 27px;
+    font-weight: 600;
+  }
+  .btn-super {
+    width: 74px;
+    height: 74px;
+    border: 3px solid #9d174d;
+    color: #9d174d;
+    font-size: 30px;
+  }
+  .btn-heart {
+    width: 62px;
+    height: 62px;
+    color: #be185d;
+    font-size: 28px;
+  }
+  .status-line {
+    margin-top: 11px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #ebd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #4c2a3d;
+    font-weight: 700;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+  }
+  .mini-card {
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid #ebd5e1;
+    box-shadow: 0 6px 16px rgba(96, 22, 60, 0.06);
+  }
+  .mini-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    display: block;
+  }
+  .mini-body {
+    padding: 10px 12px;
+  }
+  .mini-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: #24101c;
+  }
+  .mini-sub {
+    font-size: 13px;
+    color: #785b6c;
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+  .blur {
+    filter: blur(10px);
+    transform: scale(1.08);
+  }
+
+  /* Chats screen */
+  .chat-sec-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #24101c;
+    margin: 6px 2px 10px;
+  }
+  .stories-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .story-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 76px;
+    cursor: pointer;
+  }
+  .story-ring {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    padding: 2px;
+    border: 2.5px solid #db2777;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .story-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .story-badge {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .story-alert {
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 2px solid #ffffff;
+  }
+  .story-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #361b2b;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .msgs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 2px 10px;
+  }
+  .sort-link {
+    background: #f9eaf2;
+    border: 1px solid #e7cade;
+    border-radius: 999px;
+    color: #7c1d4c;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 5px 11px;
+  }
+  .match-card {
+    background: #ffffff;
+    border: 1px solid #ebd5e1;
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(96, 22, 60, 0.06);
+  }
+  .match-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .match-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .match-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #24101c;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ver-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #be185d;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .match-sub {
+    font-size: 14px;
+    color: #4b2d3e;
+    line-height: 1.4;
+    margin-top: 4px;
+  }
+  .match-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn-outline {
+    border: 1.5px solid #9d174d;
+    background: #fff7fb;
+    color: #831843;
+    border-radius: 999px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-black-pill {
+    border: none;
+    background: linear-gradient(135deg, #831843 0%, #be185d 100%);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 11px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 8px;
+    border-radius: 16px;
+    cursor: pointer;
+    background: #ffffff;
+    border: 1px solid #f0dde7;
+    margin-bottom: 8px;
+  }
+  .chat-av-wrap {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+  }
+  .chat-av-wrap img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .chat-av-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .chat-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .chat-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #24101c;
+  }
+  .chat-last {
+    font-size: 13.5px;
+    color: #785b6c;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .star-btn {
+    background: transparent;
+    border: none;
+    color: #9d7f90;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .star-btn.active {
+    color: #d97706;
+  }
+
+  /* Profile & Subscriptions */
+  .box {
+    background: #ffffff;
+    border: 1px solid #ebd5e1;
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(96, 22, 60, 0.06);
+  }
+  .prof-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .prof-title {
+    font-size: 18.5px;
+    font-weight: 800;
+    color: #24101c;
+  }
+  .premium-crown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+  }
+  .extra-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #fdf2f8;
+    border: 1px solid #f472b6;
+    color: #9d174d;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .info-summary {
+    margin-top: 10px;
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: #fdf6fa;
+    border: 1px solid #eed8e4;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #2b1523;
+  }
+  .two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .media-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .media-box {
+    border: 1.5px dashed #dcb8cc;
+    border-radius: 14px;
+    padding: 9px;
+    background: #fff9fc;
+    text-align: center;
+  }
+  .media-box img {
+    width: 100%;
+    height: 116px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+    margin-bottom: 7px;
+  }
+  .media-box video {
+    width: 100%;
+    height: 116px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+    background: #23141d;
+    margin-bottom: 7px;
+  }
+  .video-placeholder {
+    width: 100%;
+    height: 116px;
+    border-radius: 10px;
+    background: #f5e9f0;
+    color: #785b6c;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px;
+    margin-bottom: 7px;
+  }
+  .upload-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 8px 9px;
+    border-radius: 10px;
+    background: #f3dbe8;
+    color: #6b1642;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .limit-badge {
+    display: inline-block;
+    margin-top: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fce7f3;
+    color: #831843;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lang-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 6px;
+  }
+  .lang-opt {
+    border: 1.5px solid #e2c5d5;
+    background: #fff9fc;
+    color: #3b172c;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lang-opt.active {
+    background: linear-gradient(135deg, #7c1d4c 0%, #be185d 100%);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5a3449;
+    margin: 10px 0 5px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #e2c5d5;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-family: inherit;
+    background: #fffcfd;
+    color: #1c131a;
+  }
+  input[type="file"] {
+    display: none;
+  }
+  .solid-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 15px;
+    background: linear-gradient(135deg, #7c1d4c 0%, #be185d 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 6px 16px rgba(157, 23, 77, 0.22);
+  }
+  .prem-btn {
+    background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
+  }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    height: 68px;
+    background: #ffffff;
+    border-top: 1px solid #ebd5e1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 30;
+    box-shadow: 0 -6px 20px rgba(88, 20, 56, 0.08);
+  }
+  .nav-item {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: #8b6e7e;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .nav-item svg {
+    width: 23px;
+    height: 23px;
+    fill: currentColor;
+  }
+  .nav-item.active {
+    color: #9d174d;
+    font-weight: 800;
+  }
+  .nav-dot {
+    position: absolute;
+    top: 7px;
+    right: 28%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e11d48;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1 id="pageTitle">Tanishuv</h1>
+    <div class="top-icons" id="topIcons"></div>
+  </div>
+
+  <section class="screen active" id="sec-swipe">
+    <div id="cardHolder"></div>
+    <div class="status-line">
+      <span id="swipeCounter"></span>
+      <span id="greetCounter"></span>
+      <span id="planTag"></span>
+    </div>
+  </section>
+
+  <section class="screen" id="sec-nearby">
+    <div class="status-line" style="margin-top:0;margin-bottom:10px;">
+      <span id="nearbyLoc"></span>
+      <span id="nearbyCount"></span>
+    </div>
+    <div class="grid-2" id="nearbyList"></div>
+  </section>
+
+  <section class="screen" id="sec-likes">
+    <div class="grid-2" id="likesList"></div>
+    <div class="box" style="margin-top:10px;text-align:center;">
+      <strong style="font-size:17px;" id="likesTitle"></strong>
+      <p class="mini-sub" id="likesDesc"></p>
+      <button class="solid-btn prem-btn" id="likesBtn" onclick="activatePlan('premium')"></button>
+    </div>
+  </section>
+
+  <section class="screen" id="sec-chats">
+    <div class="chat-sec-title" id="storiesTitle"></div>
+    <div class="stories-row" id="storiesRow"></div>
+
+    <div class="msgs-head">
+      <span class="chat-sec-title" style="margin:0;" id="msgsTitle"></span>
+      <button type="button" class="sort-link" id="sortBtn" onclick="toggleSortChats()"></button>
+    </div>
+
+    <div class="match-card">
+      <div class="match-top">
+        <img class="match-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300" alt="Shaxnozka" />
+        <div>
+          <div class="match-name">Shaxnozka <span class="ver-badge">✓</span></div>
+          <div class="match-sub" id="matchText"></div>
+        </div>
+      </div>
+      <div class="match-btns">
+        <button type="button" class="btn-outline" id="btnStartChat" onclick="openChatWith('Shaxnozka')"></button>
+        <button type="button" class="btn-black-pill" id="btnSendHi" onclick="sendHi('Shaxnozka')"></button>
+      </div>
+    </div>
+
+    <div class="chat-row" onclick="goTab('likes')">
+      <div class="chat-av-wrap">
+        <img class="blur" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" alt="Likes" />
+        <span class="chat-av-badge">♥ 3</span>
+      </div>
+      <div class="chat-info">
+        <div class="chat-name" id="likePromoTitle"></div>
+        <div class="chat-last" id="likePromoSub"></div>
+      </div>
+    </div>
+
+    <div id="dialogsList"></div>
+  </section>
+
+  <section class="screen" id="sec-profile">
+    <div class="box">
+      <div class="prof-head-row">
+        <span class="prof-title" id="profHeader"></span>
+        <span id="profBadgeSlot"></span>
+      </div>
+      <p class="mini-sub" id="profSub"></p>
+      <div class="info-summary" id="profSummary"></div>
+
+      <div class="media-row">
+        <div class="media-box">
+          <img id="myPhotoPreview" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600" alt="Profil rasmi" />
+          <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(this)" />
+          <label class="upload-btn" for="photoInput" id="btnPhotoUpload"></label>
+        </div>
+        <div class="media-box">
+          <div id="videoArea">
+            <div class="video-placeholder" id="videoPlaceholder"></div>
+          </div>
+          <input type="file" id="videoInput" accept="video/*" onchange="handleVideoUpload(this)" />
+          <label class="upload-btn" for="videoInput" id="btnVideoUpload"></label>
+          <span class="limit-badge" id="videoLimitBadge"></span>
+        </div>
+      </div>
+
+      <label id="lblLang"></label>
+      <div class="lang-switch">
+        <button type="button" class="lang-opt active" id="optUz" onclick="setLang('uz')">O'zbekcha</button>
+        <button type="button" class="lang-opt" id="optRu" onclick="setLang('ru')">Русский</button>
+      </div>
+
+      <label id="lblName"></label>
+      <input id="pName" value="Aziz" />
+
+      <div class="two-cols">
+        <div>
+          <label id="lblBirthPlace"></label>
+          <input id="pBirthPlace" value="Toshkent" />
+        </div>
+        <div>
+          <label id="lblLivePlace"></label>
+          <input id="pLivePlace" value="Toshkent — Yunusobod" />
+        </div>
+      </div>
+
+      <label id="lblJob"></label>
+      <input id="pJob" value="Logistika menejeri" />
+
+      <label id="lblInterests"></label>
+      <input id="pInterests" value="Avtomobil, sayohat, sport, kitob" />
+
+      <div class="two-cols">
+        <div>
+          <label id="lblHeight"></label>
+          <input id="pHeight" value="178 sm" />
+        </div>
+        <div>
+          <label id="lblWeight"></label>
+          <input id="pWeight" value="76 kg" />
+        </div>
+      </div>
+
+      <label id="lblCat"></label>
+      <select id="pCat" onchange="renderCatOptions()"></select>
+
+      <label id="lblBio"></label>
+      <textarea id="pBio" rows="2"></textarea>
+
+      <button class="solid-btn" id="btnSaveProf" onclick="saveProfileInfo()"></button>
+    </div>
+
+    <div class="box">
+      <strong style="font-size:17px;" id="extraTitle"></strong>
+      <p class="mini-sub" id="extraDesc"></p>
+      <button class="solid-btn" id="extraBtn" onclick="activatePlan('extra')"></button>
+    </div>
+
+    <div class="box">
+      <strong style="font-size:17px;" id="premTitle"></strong>
+      <p class="mini-sub" id="premDesc"></p>
+      <button class="solid-btn prem-btn" id="premBtn" onclick="activatePlan('premium')"></button>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-item" id="nav-nearby" onclick="goTab('nearby')">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      <span id="lblNearby">Yaqinda</span>
+    </button>
+    <button class="nav-item active" id="nav-swipe" onclick="goTab('swipe')">
+      <svg viewBox="0 0 24 24"><path d="M6 4h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm13 3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8v-1h8V9h-1V7z"/></svg>
+      <span id="lblSwipe">Tanishuv</span>
+    </button>
+    <button class="nav-item" id="nav-likes" onclick="goTab('likes')">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <span id="lblLikes">Layklar</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-item" id="nav-chats" onclick="goTab('chats')">
+      <svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>
+      <span id="lblChats">Chatlar</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="goTab('profile')">
+      <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></svg>
+      <span id="lblProfile">Profil</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.expand();
+  }
+
+  let lang = "uz";
+  let currentTab = "swipe";
+  let idx = 0;
+  let swipesLeft = 10;
+  let greetsLeft = 3;
+  let videoLimitLeft = 5;
+  let videoUrl = "";
+  let plan = "free";
+  let sortDesc = false;
+
+  const I18N = {
+    uz: {
+      titles: { swipe: "Tanishuv", nearby: "Yaqinda", likes: "Layklar", chats: "Chatlar", profile: "Profil" },
+      nav: { nearby: "Yaqinda", swipe: "Tanishuv", likes: "Layklar", chats: "Chatlar", profile: "Profil" },
+      swipeLeft: n => `Bepul svayp: ${n} / 10`,
+      swipeUnlimited: "Svayp: Cheksiz",
+      greetLeft: n => `Salom taklifi: ${n} / 3`,
+      planLabel: p => "Tarif: " + (p === "free" ? "Bepul" : p === "extra" ? "Extra" : "👑 PREMIUM"),
+      premBadge: "👑 PREMIUM",
+      extraBadge: "EXTRA",
+      superTip: name => `${name} laykingizni tezroq ko'rishini xohlaysizmi?<br>SuperLayk bosing!`,
+      nearbyLoc: "📍 Toshkent shahri — Yunusobod",
+      nearbyCount: n => `${n} anketa`,
+      likesTitle: "Layk bosganlarni ochish",
+      likesDesc: "Premium (65 000 so'm / 30 kun) tarifida kim layk bosgani va 30 sek videolar ko'rinadi.",
+      likesBtn: "Premium ulash — 65 000 so'm",
+      hiddenName: "Yashirin profil",
+      hiddenSub: "Premium tarifida ochiq",
+      storiesTitle: "Layklar va simpatiyalar",
+      storyLikes: "Layklar",
+      msgsTitle: "Xabarlar",
+      sortBtn: "⇅ Saralash",
+      matchText: "Sizda o'zaro simpatiya! Birinchi qadamni qo'ymoqchimisiz?",
+      startChat: "Chatni boshlash",
+      sendHi: '"Salom" yuborish 👋',
+      likePromoTitle: "Siz 3 ta qizga yoqdingiz.",
+      likePromoSub: "Ko'rish!",
+      chatOpened: name => `${name} bilan chat ochildi.`,
+      hiSent: name => `${name} ga "Salom! 👋" yuborildi.`,
+      profHeader: "Profil — Aziz, 28",
+      profSub: "Toshkent shahri — Yunusobod",
+      photoUpload: "Rasm yuklash",
+      videoUpload: "30 sek video",
+      videoEmpty: "30 sek video-vizitka yuklanmagan",
+      videoLimit: n => `Video limit: ${n} / 5`,
+      videoTooLong: "Video 30 soniyadan uzun bo'lmasligi kerak!",
+      videoAdded: n => `30 sek video qo'shildi! Qolgan limit: ${n}/5`,
+      videoNoLimit: "Oylik 5/5 video yuklash limiti tugadi.",
+      lblLang: "Ilova tili / Язык приложения",
+      lblName: "Ism",
+      lblBirthPlace: "Tug'ilgan joyi",
+      lblLivePlace: "Yashash manzili",
+      lblJob: "Kasbi / nima ish qiladi",
+      lblInterests: "Qiziqishlari",
+      lblHeight: "Bo'yi",
+      lblWeight: "Vazni",
+      lblCat: "Maqsad / kategoriya",
+      lblBio: "O'zingiz haqingizda",
+      bioDefault: "Samimiy muloqot va jiddiy tanishuv.",
+      saveProf: "Saqlash",
+      profSaved: "Anketa ma'lumotlari saqlandi va tekshiruvga yuborildi!",
+      summaryFmt: (b, l, j, it, h, w) =>
+        `🎂 <strong>Tug'ilgan joyi:</strong> ${b}<br>` +
+        `📍 <strong>Yashash manzili:</strong> ${l}<br>` +
+        `💼 <strong>Ish / kasb:</strong> ${j}<br>` +
+        `🎯 <strong>Qiziqishlari:</strong> ${it}<br>` +
+        `📏 <strong>Bo'yi / vazni:</strong> ${h} • ${w}`,
+      extraTitle: "Extra — 45 000 so'm / 30 kun",
+      extraDesc: "Cheksiz svayp + 30 sek video-vizitka (oyiga 5/5 limit)",
+      extraBtn: "Extra ulash — 45 000 so'm",
+      premTitle: "Premium — 65 000 so'm / 30 kun",
+      premDesc: "👑 PREMIUM значок + 30 sek videolarni ko'rish + video-vizitka (5/5) + layk bosganlarni ko'rish",
+      premBtn: "Premium ulash — 65 000 so'm",
+      cats: ["Oila qurish / jiddiy suhbat", "Do'stlashish", "Til muloqot"],
+      noSwipes: "10 ta bepul svayp tugadi. Extra (45 000 so'm) yoki Premium (65 000 so'm) tanlang.",
+      superSent: name => `${name} uchun SuperLayk yuborildi!`,
+      likeSent: name => `${name} ga layk bosildi!`,
+      noGreets: "Bugungi 3 ta bepul Salom taklifi tugadi.",
+      greetPrompt: name => `${name} ga qisqa Salom / Suhbat taklifi yozing:`,
+      greetSent: n => `Taklif yuborildi! Qolgan bepul taklif: ${n}/3`,
+      planAct: p => p === "extra" ? "Extra (45 000 so'm / 30 kun) tanlandi." : "👑 Premium (65 000 so'm / 30 kun) faollashdi!"
+    },
+    ru: {
+      titles: { swipe: "Знакомства", nearby: "Рядом", likes: "Лайки", chats: "Чаты", profile: "Профиль" },
+      nav: { nearby: "Рядом", swipe: "Знакомства", likes: "Лайки", chats: "Чаты", profile: "Профиль" },
+      swipeLeft: n => `Бесплатных свайпов: ${n} / 10`,
+      swipeUnlimited: "Свайпы: Безлимит",
+      greetLeft: n => `Приветствий: ${n} / 3`,
+      planLabel: p => "Тариф: " + (p === "free" ? "Бесплатный" : p === "extra" ? "Extra" : "👑 PREMIUM"),
+      premBadge: "👑 PREMIUM",
+      extraBadge: "EXTRA",
+      superTip: name => `Хочешь, чтобы ${name} заметила твой лайк быстрее?<br>Нажми СуперЛайк!`,
+      nearbyLoc: "📍 г. Ташкент — Юнусабад",
+      nearbyCount: n => `${n} анкеты`,
+      likesTitle: "Открыть тех, кто лайкнул",
+      likesDesc: "В тарифе Premium (65 000 сум / 30 дней) открыты лайки и просмотр видео до 30 сек.",
+      likesBtn: "Подключить Premium — 65 000 сум",
+      hiddenName: "Скрытый профиль",
+      hiddenSub: "Открыто в Premium",
+      storiesTitle: "Лайки и симпатии",
+      storyLikes: "Лайки",
+      msgsTitle: "Сообщения",
+      sortBtn: "⇅ Сортировать",
+      matchText: "У вас взаимная симпатия! Хочешь сделать первый шаг?",
+      startChat: "Начать чат",
+      sendHi: 'Отправить «Привет» 👋',
+      likePromoTitle: "Ты нравишься 3 девушкам.",
+      likePromoSub: "Взгляни!",
+      chatOpened: name => `Открыт чат с ${name}.`,
+      hiSent: name => `Отправлено «Привет! 👋» для ${name}.`,
+      profHeader: "Профиль — Азиз, 28",
+      profSub: "г. Ташкент — Юнусабад",
+      photoUpload: "Загрузить фото",
+      videoUpload: "Видео 30 сек",
+      videoEmpty: "Видеовизитка 30 сек не загружена",
+      videoLimit: n => `Лимит видео: ${n} / 5`,
+      videoTooLong: "Видео не должно быть длиннее 30 секунд!",
+      videoAdded: n => `Видео 30 сек добавлено! Осталось: ${n}/5`,
+      videoNoLimit: "Месячный лимит 5/5 загрузок видео исчерпан.",
+      lblLang: "Язык приложения / Ilova tili",
+      lblName: "Имя",
+      lblBirthPlace: "Место рождения",
+      lblLivePlace: "Место проживания",
+      lblJob: "Работа / профессия",
+      lblInterests: "Интересы",
+      lblHeight: "Рост",
+      lblWeight: "Вес",
+      lblCat: "Цель / категория",
+      lblBio: "О себе",
+      bioDefault: "Искреннее общение и серьёзное знакомство.",
+      saveProf: "Сохранить",
+      profSaved: "Данные анкеты сохранены и отправлены на проверку!",
+      summaryFmt: (b, l, j, it, h, w) =>
+        `🎂 <strong>Место рождения:</strong> ${b}<br>` +
+        `📍 <strong>Место проживания:</strong> ${l}<br>` +
+        `💼 <strong>Работа:</strong> ${j}<br>` +
+        `🎯 <strong>Интересы:</strong> ${it}<br>` +
+        `📏 <strong>Рост / вес:</strong> ${h} • ${w}`,
+      extraTitle: "Extra — 45 000 сум / 30 дней",
+      extraDesc: "Безлимитные свайпы + видеовизитка 30 сек (лимит 5/5 в месяц)",
+      extraBtn: "Подключить Extra — 45 000 сум",
+      premTitle: "Premium — 65 000 сум / 30 дней",
+      premDesc: "👑 Значок PREMIUM + просмотр видео до 30 сек + видеовизитка (5/5) + просмотр лайкнувших",
+      premBtn: "Подключить Premium — 65 000 сум",
+      cats: ["Семья / серьёзное общение", "Дружба", "Языковая практика"],
+      noSwipes: "10 бесплатных свайпов закончились. Выберите Extra (45 000 сум) или Premium (65 000 сум).",
+      superSent: name => `Отправлен СуперЛайк для ${name}!`,
+      likeSent: name => `Поставлен лайк: ${name}!`,
+      noGreets: "На сегодня лимит 3 бесплатных приветствий исчерпан.",
+      greetPrompt: name => `Напишите короткое приветствие для ${name}:`,
+      greetSent: n => `Приветствие отправлено! Осталось: ${n}/3`,
+      planAct: p => p === "extra" ? "Выбран тариф Extra (45 000 сум / 30 дней)." : "👑 Тариф Premium (65 000 сум / 30 дней) активирован!"
+    }
+  };
+
+  const profiles = [
+    {
+      name: { uz: "Viktoriya, 39", ru: "Виктория, 39" },
+      first: { uz: "Viktoriya", ru: "Виктория" },
+      seen: { uz: "Yaqinda faol edi", ru: "Здесь недавно" },
+      city: { uz: "Toshkent", ru: "Ташкент" },
+      photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800"
+    },
+    {
+      name: { uz: "Diyora, 26", ru: "Диёра, 26" },
+      first: { uz: "Diyora", ru: "Диёра" },
+      seen: { uz: "Onlayn", ru: "В сети" },
+      city: { uz: "Toshkent — Yunusobod", ru: "Ташкент — Юнусабад" },
+      photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800"
+    },
+    {
+      name: { uz: "Madina, 24", ru: "Мадина, 24" },
+      first: { uz: "Madina", ru: "Мадина" },
+      seen: { uz: "Bugun kirdi", ru: "Была сегодня" },
+      city: { uz: "Farg'ona", ru: "Фергана" },
+      photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800"
+    }
+  ];
+
+  const dialogs = [
+    {
+      id: 1,
+      name: "A",
+      lastMsg: { uz: "Xayrli kech", ru: "Хайрли кеч" },
+      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300",
+      starred: false
+    },
+    {
+      id: 2,
+      name: "Shaxnozka",
+      lastMsg: { uz: "Salom! Qalaysiz?", ru: "Привет! Как дела?" },
+      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300",
+      starred: true
+    }
+  ];
+
+  function t(key) {
+    return I18N[lang][key];
+  }
+
+  function saveProfileInfo() {
+    render();
+    alert(t("profSaved"));
+  }
+
+  function toggleStar(id, ev) {
+    ev.stopPropagation();
+    const d = dialogs.find(x => x.id === id);
+    if (d) {
+      d.starred = !d.starred;
+      render();
+    }
+  }
+
+  function toggleSortChats() {
+    sortDesc = !sortDesc;
+    render();
+  }
+
+  function openChatWith(name) {
+    alert(t("chatOpened")(name));
+  }
+
+  function sendHi(name) {
+    alert(t("hiSent")(name));
+  }
+
+  function handlePhotoUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    document.getElementById("myPhotoPreview").src = URL.createObjectURL(file);
+  }
+
+  function handleVideoUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (videoLimitLeft <= 0) {
+      alert(t("videoNoLimit"));
+      input.value = "";
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.onloadedmetadata = function () {
+      if (probe.duration && probe.duration > 30.5) {
+        alert(t("videoTooLong"));
+        input.value = "";
+        return;
+      }
+      videoUrl = url;
+      videoLimitLeft--;
+      alert(t("videoAdded")(videoLimitLeft));
+      render();
+    };
+    probe.src = url;
+  }
+
+  function setLang(newLang) {
+    lang = newLang;
+    document.documentElement.lang = lang;
+    document.getElementById("optUz").classList.toggle("active", lang === "uz");
+    document.getElementById("optRu").classList.toggle("active", lang === "ru");
+    renderCatOptions();
+    render();
+  }
+
+  function renderCatOptions() {
+    const sel = document.getElementById("pCat");
+    const prevIdx = sel.selectedIndex >= 0 ? sel.selectedIndex : 0;
+    sel.innerHTML = I18N[lang].cats.map(c => `<option>${c}</option>`).join("");
+    sel.selectedIndex = prevIdx;
+  }
+
+  function goTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+    document.getElementById("sec-" + tab).classList.add("active");
+    document.getElementById("nav-" + tab).classList.add("active");
+    render();
+  }
+
+  function activatePlan(p) {
+    plan = p;
+    alert(t("planAct")(p));
+    render();
+  }
+
+  function nextCard(liked, isSuper) {
+    const curName = profiles[idx].name[lang];
+    if (plan === "free") {
+      if (swipesLeft <= 0) {
+        alert(t("noSwipes"));
+        return;
+      }
+      swipesLeft--;
+    }
+    if (isSuper) {
+      alert(t("superSent")(curName));
+    } else if (liked) {
+      alert(t("likeSent")(curName));
+    }
+    idx = (idx + 1) % profiles.length;
+    render();
+  }
+
+  function openGreet() {
+    if (greetsLeft <= 0) {
+      alert(t("noGreets"));
+      return;
+    }
+    const curName = profiles[idx].name[lang];
+    const text = prompt(t("greetPrompt")(curName));
+    if (text && text.trim()) {
+      greetsLeft--;
+      alert(t("greetSent")(greetsLeft));
+      render();
+    }
+  }
+
+  function renderTopIcons() {
+    const el = document.getElementById("topIcons");
+    if (currentTab === "chats") {
+      el.innerHTML =
+        '<button class="icon-btn" onclick="goTab(\'profile\')" title="Activity">' +
+          '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+        '</button>' +
+        '<button class="icon-btn" onclick="goTab(\'likes\')" title="Notifications">' +
+          '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+        '</button>';
+    } else {
+      el.innerHTML =
+        '<button class="icon-btn" onclick="openGreet()" title="Salom / Suhbat taklifi">' +
+          '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>' +
+          '<span class="red-dot"></span>' +
+        '</button>' +
+        '<button class="icon-btn" onclick="goTab(\'profile\')" title="Profil">' +
+          '<svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2"/></svg>' +
+        '</button>';
+    }
+  }
+
+  function render() {
+    const dict = I18N[lang];
+    document.getElementById("pageTitle").textContent = dict.titles[currentTab] || dict.titles.swipe;
+    renderTopIcons();
+
+    document.getElementById("lblNearby").textContent = dict.nav.nearby;
+    document.getElementById("lblSwipe").textContent = dict.nav.swipe;
+    document.getElementById("lblLikes").textContent = dict.nav.likes;
+    document.getElementById("lblChats").textContent = dict.nav.chats;
+    document.getElementById("lblProfile").textContent = dict.nav.profile;
+
+    const p = profiles[idx];
+    document.getElementById("cardHolder").innerHTML =
+      '<div class="photo-card">' +
+        '<img class="main-photo" src="' + p.photo + '" alt="' + p.name[lang] + '" />' +
+        '<div class="grad-overlay"></div>' +
+        '<button class="more-dots" onclick="alert(\'' + p.name[lang].replace(/'/g, "\\'") + ' • ' + p.city[lang].replace(/'/g, "\\'") + '\')">•••</button>' +
+        '<div class="card-top-info">' +
+          '<div class="card-name">' + p.name[lang] + '</div>' +
+          '<div class="pill-row">' +
+            '<span class="pill-tag">🕒 ' + p.seen[lang] + '</span>' +
+            '<span class="pill-tag">📍 ' + p.city[lang] + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="super-tip">' + dict.superTip(p.first[lang]) + '</div>' +
+        '<div class="action-dock">' +
+          '<button class="circle-btn btn-x" onclick="nextCard(false, false)">✕</button>' +
+          '<button class="circle-btn btn-super" onclick="nextCard(true, true)">💘</button>' +
+          '<button class="circle-btn btn-heart" onclick="nextCard(true, false)">♥</button>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("swipeCounter").textContent =
+      plan === "free" ? dict.swipeLeft(swipesLeft) : dict.swipeUnlimited;
+    document.getElementById("greetCounter").textContent = dict.greetLeft(greetsLeft);
+    document.getElementById("planTag").textContent = dict.planLabel(plan);
+
+    document.getElementById("nearbyLoc").textContent = dict.nearbyLoc;
+    document.getElementById("nearbyCount").textContent = dict.nearbyCount(profiles.length);
+    document.getElementById("nearbyList").innerHTML = profiles.map(item =>
+      '<div class="mini-card">' +
+        '<img src="' + item.photo + '" alt="' + item.name[lang] + '" />' +
+        '<div class="mini-body">' +
+          '<div class="mini-title">' + item.name[lang] + '</div>' +
+          '<div class="mini-sub">' + item.city[lang] + '</div>' +
+        '</div>' +
+      '</div>'
+    ).join("");
+
+    const openLikes = plan === "premium";
+    document.getElementById("likesTitle").textContent = dict.likesTitle;
+    document.getElementById("likesDesc").textContent = dict.likesDesc;
+    document.getElementById("likesBtn").textContent = dict.likesBtn;
+    document.getElementById("likesList").innerHTML = profiles.map(item =>
+      '<div class="mini-card">' +
+        '<img src="' + item.photo + '" alt="' + item.name[lang] + '" class="' + (openLikes ? "" : "blur") + '" />' +
+        '<div class="mini-body">' +
+          '<div class="mini-title">' + (openLikes ? item.name[lang] : dict.hiddenName) + '</div>' +
+          '<div class="mini-sub">' + (openLikes ? item.city[lang] : dict.hiddenSub) + '</div>' +
+        '</div>' +
+      '</div>'
+    ).join("");
+
+    document.getElementById("storiesTitle").textContent = dict.storiesTitle;
+    document.getElementById("storiesRow").innerHTML =
+      '<div class="story-item" onclick="goTab(\'likes\')">' +
+        '<div class="story-ring">' +
+          '<img class="blur" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300" alt="Likes" />' +
+          '<span class="story-badge">♥ 3</span>' +
+        '</div>' +
+        '<span class="story-label">' + dict.storyLikes + '</span>' +
+      '</div>' +
+      '<div class="story-item" onclick="openChatWith(\'Shaxnozka\')">' +
+        '<div class="story-ring">' +
+          '<img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=300" alt="Shaxnozka" />' +
+          '<span class="story-alert"></span>' +
+        '</div>' +
+        '<span class="story-label">Shaxnozka</span>' +
+      '</div>';
+
+    document.getElementById("msgsTitle").textContent = dict.msgsTitle;
+    document.getElementById("sortBtn").textContent = dict.sortBtn;
+    document.getElementById("matchText").textContent = dict.matchText;
+    document.getElementById("btnStartChat").textContent = dict.startChat;
+    document.getElementById("btnSendHi").textContent = dict.sendHi;
+    document.getElementById("likePromoTitle").textContent = dict.likePromoTitle;
+    document.getElementById("likePromoSub").textContent = dict.likePromoSub;
+
+    const ordered = [...dialogs].sort((a, b) => sortDesc ? b.id - a.id : a.id - b.id);
+    document.getElementById("dialogsList").innerHTML = ordered.map(d =>
+      '<div class="chat-row" onclick="openChatWith(\'' + d.name + '\')">' +
+        '<div class="chat-av-wrap">' +
+          '<img src="' + d.avatar + '" alt="' + d.name + '" />' +
+          (d.id === 1 ? '<span class="chat-av-badge">♥ 3</span>' : '') +
+        '</div>' +
+        '<div class="chat-info">' +
+          '<div class="chat-name">' + d.name + '</div>' +
+          '<div class="chat-last">' + d.lastMsg[lang] + '</div>' +
+        '</div>' +
+        '<button type="button" class="star-btn ' + (d.starred ? "active" : "") + '" onclick="toggleStar(' + d.id + ', event)">☆</button>' +
+      '</div>'
+    ).join("");
+
+    const curName = document.getElementById("pName").value.trim() || "Aziz";
+    const curBirth = document.getElementById("pBirthPlace").value.trim() || "-";
+    const curLive = document.getElementById("pLivePlace").value.trim() || "-";
+    const curJob = document.getElementById("pJob").value.trim() || "-";
+    const curInterests = document.getElementById("pInterests").value.trim() || "-";
+    const curHeight = document.getElementById("pHeight").value.trim() || "-";
+    const curWeight = document.getElementById("pWeight").value.trim() || "-";
+
+    document.getElementById("profHeader").textContent = dict.profHeader.replace("Aziz", curName).replace("Азиз", curName);
+    const badgeSlot = document.getElementById("profBadgeSlot");
+    if (plan === "premium") {
+      badgeSlot.innerHTML = '<span class="premium-crown-badge">' + dict.premBadge + '</span>';
+    } else if (plan === "extra") {
+      badgeSlot.innerHTML = '<span class="extra-badge">' + dict.extraBadge + '</span>';
+    } else {
+      badgeSlot.innerHTML = '';
+    }
+
+    document.getElementById("profSub").textContent = curLive;
+    document.getElementById("profSummary").innerHTML = dict.summaryFmt(
+      curBirth, curLive, curJob, curInterests, curHeight, curWeight
+    );
+
+    document.getElementById("btnPhotoUpload").textContent = dict.photoUpload;
+    document.getElementById("btnVideoUpload").textContent = dict.videoUpload;
+    document.getElementById("videoLimitBadge").textContent = dict.videoLimit(videoLimitLeft);
+
+    if (videoUrl) {
+      document.getElementById("videoArea").innerHTML =
+        '<video src="' + videoUrl + '" controls playsinline></video>';
+    } else {
+      document.getElementById("videoArea").innerHTML =
+        '<div class="video-placeholder">' + dict.videoEmpty + '</div>';
+    }
+
+    document.getElementById("lblLang").textContent = dict.lblLang;
+    document.getElementById("lblName").textContent = dict.lblName;
+    document.getElementById("lblBirthPlace").textContent = dict.lblBirthPlace;
+    document.getElementById("lblLivePlace").textContent = dict.lblLivePlace;
+    document.getElementById("lblJob").textContent = dict.lblJob;
+    document.getElementById("lblInterests").textContent = dict.lblInterests;
+    document.getElementById("lblHeight").textContent = dict.lblHeight;
+    document.getElementById("lblWeight").textContent = dict.lblWeight;
+    document.getElementById("lblCat").textContent = dict.lblCat;
+    document.getElementById("lblBio").textContent = dict.lblBio;
+    document.getElementById("btnSaveProf").textContent = dict.saveProf;
+    document.getElementById("extraTitle").textContent = dict.extraTitle;
+    document.getElementById("extraDesc").textContent = dict.extraDesc;
+    document.getElementById("extraBtn").textContent = dict.extraBtn;
+    document.getElementById("premTitle").textContent = dict.premTitle;
+    document.getElementById("premDesc").textContent = dict.premDesc;
+    document.getElementById("premBtn").textContent = dict.premBtn;
+  }
+
+  renderCatOptions();
+  document.getElementById("pBio").value = I18N.uz.bioDefault;
+  render();
+</script>
+</body>
+</html>
